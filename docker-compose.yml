@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: video_intel_db
+    restart: always
+    environment:
+      POSTGRES_USER: video_admin
+      POSTGRES_PASSWORD: secure_password_here
+      POSTGRES_DB: video_intel
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  web:
+    build: .
+    container_name: video_intel_web
+    restart: always
+    environment:
+      - DATABASE_URL=postgresql://video_admin:secure_password_here@db:5432/video_intel
+      - YOUTUBE_API_KEY=${YOUTUBE_API_KEY:-}
+      - FEISHU_WEBHOOK_URL=${FEISHU_WEBHOOK_URL:-}
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./src:/app/src
+    depends_on:
+      - db
+
+volumes:
+  pgdata:
